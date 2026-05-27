@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>思辨之錨：刻舟求劍的時空悖論</title>
+  
+  <!-- Tailwind CSS 適用於現代、響應式古風版面 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons 適用於精緻圖示 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* 以「江水青綠、古紙暖黃、青銅鏽綠」為基調，營造出充滿哲理的時空感 */
+    body {
+      background-color: #f7f4eb;
+      background-image: url('https://www.transparenttextures.com/patterns/rice-paper-3.png');
+      font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", serif;
+    }
+
+    /* 水流波浪動畫 */
+    @keyframes waveFlow {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50px); }
+    }
+    .water-wave {
+      animation: waveFlow 4s linear infinite;
+    }
+
+    /* 漸顯與位移動畫 */
+    .fade-in-up {
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 船隻輕微漂浮晃動 */
+    @keyframes boatFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(0.5deg); }
+    }
+    .boat-float {
+      animation: boatFloat 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-stone-800 flex flex-col items-center py-6 px-4 sm:px-8">
+
+  <div id="game-container" class="max-w-5xl w-full flex flex-col h-full fade-in-up">
+    
+    <!-- 頂部標題與思辨進度 -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b-2 border-emerald-900/20 pb-4 mb-6 gap-2">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold flex items-center gap-3 text-[#2d4a43] tracking-wider">
+          <i data-lucide="compass" class="w-8 h-8 sm:w-10 sm:h-10 text-amber-700"></i>
+          思辨之錨：刻舟求劍
+        </h1>
+        <p class="text-sm sm:text-base text-stone-600 mt-2 font-medium">
+          這不只是一則愚蠢的寓言，而是一場關於「時空、坐標與因果」的哲學風暴。
+        </p>
+      </div>
+      <div class="text-right">
+        <span id="progress-tag" class="text-xs font-bold text-[#2d4a43] bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded-full shadow-sm">
+          辯論階段：1 / 3
+        </span>
+      </div>
+    </div>
+
+    <!-- 遊戲雙排版佈局 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8 items-stretch">
+      
+      <!-- 左側：動態時空模擬器 -->
+      <div class="lg:col-span-5 flex flex-col bg-stone-100 rounded-2xl border border-stone-200 p-6 shadow-md justify-between min-h-[420px]">
+        <div>
+          <h3 class="text-sm font-bold text-stone-500 uppercase tracking-widest mb-4 flex items-center gap-1.5">
+            <i data-lucide="eye" class="w-4 h-4"></i> 江面時空觀測儀
+          </h3>
+          
+          <!-- 動態 SVG 模擬區 -->
+          <div class="relative w-full h-56 bg-sky-50 rounded-xl border border-stone-300/50 overflow-hidden shadow-inner">
+            <svg id="space-time-sim" class="w-full h-full" viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg">
+              <!-- 天空與遠山背景 -->
+              <path d="M0 100 Q120 70 250 90 T500 80 L500 120 L0 120 Z" fill="#e2ede9" opacity="0.6"/>
+              <path d="M0 110 Q100 90 200 105 T500 100 L500 120 L0 120 Z" fill="#cedad6" opacity="0.8"/>
+              
+              <!-- 沉在江底的寶劍 (絕對坐標 X=180) -->
+              <g id="svg-sword" class="transition-all duration-1000 opacity-0" transform="translate(180, 195)">
+                <path d="M-5 -2 L25 -2 L28 -4 L33 0 L28 4 L25 2 L-5 2 Z" fill="#3b7a57" stroke="#1f4037" stroke-width="1"/>
+                <path d="M-10 0 L-5 0" stroke="#8c6239" stroke-width="3"/>
+                <circle cx="28" cy="0" r="3" fill="#e5c158"/>
+                <!-- 寶劍的引力波/光芒 -->
+                <circle cx="10" cy="0" r="12" fill="none" stroke="#e5c158" stroke-dasharray="2,2" opacity="0.7"/>
+              </g>
+
+              <!-- 江底 (固定參考系) -->
+              <rect x="0" y="190" width="500" height="30" fill="#d2c4b1" />
+              <line x1="0" y1="190" x2="500" y2="190" stroke="#b0a08a" stroke-width="2"/>
+              <text x="10" y="210" fill="#7a6b58" font-size="9" font-weight="bold">固定參考系：江底基岩 (X_riverbed)</text>
+
+              <!-- 動態波浪 -->
+              <g class="water-wave" fill="#528282" opacity="0.3">
+                <path d="M0 120 Q25 115 50 120 T100 120 T150 120 T200 120 T250 120 T300 120 T350 120 T400 120 T450 120 T500 120 L500 190 L0 190 Z"/>
+                <path d="M0 135 Q25 130 50 135 T100 135 T150 135 T200 135 T250 135 T300 135 T350 135 T400 135 T450 135 T500 135 L500 190 L0 190 Z" fill="#467373" opacity="0.4"/>
+              </g>
+
+              <!-- 划行中的木船 (動態 X 軸坐標由 JS 控制) -->
+              <g id="svg-boat" class="boat-float transition-all duration-1000" transform="translate(180, 105)">
+                <!-- 船體 -->
+                <path d="M-40 0 L40 0 L30 20 L-30 20 Z" fill="#8c6239" stroke="#5c3a21" stroke-width="2"/>
+                <path d="M-30 0 L30 0 L25 5 L-25 5 Z" fill="#a67c52"/>
+                <!-- 篷帳 -->
+                <path d="M-15 0 C-15 -20 15 -20 15 0 Z" fill="#d4b28c" opacity="0.9"/>
+                <!-- 楚國人 -->
+                <circle cx="5" cy="-8" r="6" fill="#f5d6c6" stroke="#5c3a21" stroke-width="1.5"/>
+                <path d="M0 -2 L10 -2 L12 10 L-2 10 Z" fill="#c2593f"/>
+                
+                <!-- 刻上去的記號 (相對船隻坐標，永遠在船中心點) -->
+                <g id="svg-mark" class="opacity-0 transition-opacity duration-500">
+                  <path d="M0 2 L0 18" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M-4 10 L4 10" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="0" cy="10" r="8" fill="none" stroke="#b91c1c" stroke-width="1" class="animate-ping" style="animation-duration: 2s;"/>
+                </g>
+              </g>
+
+              <!-- 指示虛線與距離標記 -->
+              <g id="svg-metrics" class="opacity-0 transition-opacity duration-700">
+                <!-- 劍與記號的水平位移線 -->
+                <line id="metric-line" x1="180" y1="195" x2="180" y2="125" stroke="#b91c1c" stroke-dasharray="4,4" stroke-width="2"/>
+                <text id="metric-text" x="190" y="165" fill="#b91c1c" font-size="10" font-weight="extrabold">偏差位移: 0m</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 對立視角對話 -->
+        <div class="mt-6 space-y-4">
+          <!-- 楚國涉水者 -->
+          <div id="chu-bubble" class="flex gap-3 items-start transition-all duration-300">
+            <div class="w-10 h-10 bg-amber-800 rounded-full border-2 border-amber-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+              楚
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-amber-800/20 shadow-sm relative flex-grow">
+              <div class="absolute w-3 h-3 bg-white border-b border-l border-amber-800/10 rotate-45 -left-1.5 top-3.5"></div>
+              <p class="text-xs text-amber-950 font-bold mb-0.5">楚國失劍者：</p>
+              <p id="chu-speech" class="text-xs text-stone-600 leading-relaxed italic">
+                「我的佩劍方才就是從這裡落水的！我已在船舷刻下痕跡，只要船停了，我便從刻痕處跳下去，定能尋回愛劍！」
+              </p>
+            </div>
+          </div>
+
+          <!-- 智者 (玩家) -->
+          <div id="sage-bubble" class="flex gap-3 items-start justify-end transition-all duration-300">
+            <div class="bg-white p-3 rounded-xl border border-emerald-800/20 shadow-sm relative order-1 flex-grow">
+              <div class="absolute w-3 h-3 bg-white border-t border-r border-emerald-800/10 rotate-45 -right-1.5 top-3.5"></div>
+              <p class="text-xs text-emerald-950 font-bold mb-0.5 text-right">時空智者（你）：</p>
+              <p id="sage-speech" class="text-xs text-stone-600 leading-relaxed italic text-right">
+                「（深思）船在動，水在流，你刻在船木上的，究竟是執念，還是幻象？」
+              </p>
+            </div>
+            <div class="w-10 h-10 bg-[#2d4a43] rounded-full border-2 border-emerald-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 order-2">
+              智
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：思辨與選擇論證區 -->
+      <div id="speculation-panel" class="lg:col-span-7 flex flex-col justify-between">
+        <div>
+          <div class="bg-stone-100 rounded-2xl p-6 border border-stone-200 shadow-sm mb-6">
+            <h2 id="stage-title" class="text-xl font-extrabold text-[#2d4a43] mb-2">
+              第一階段：座標系之錨
+            </h2>
+            <p id="stage-desc" class="text-sm text-stone-600 leading-relaxed">
+              當劍落入江中，楚人在移動的船舷上刻下標記，宣稱「這是劍落下的地方」。從物理學與空間邏輯來看，他混淆了哪兩個關鍵概念？
+            </p>
+          </div>
+
+          <h3 class="text-sm font-bold text-stone-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+            <i data-lucide="brain" class="w-4 h-4 text-emerald-800"></i> 請指引他的思維盲點：
+          </h3>
+
+          <div id="options-box" class="flex flex-col gap-3">
+            <!-- JavaScript 動態生成選項 -->
+          </div>
+        </div>
+
+        <!-- 下方動作回饋區 -->
+        <div id="feedback-area" class="hidden mt-6 p-5 rounded-xl border-2 transition-all duration-300">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon-container" class="mt-1 flex-shrink-0">
+              <!-- 動態圖示 -->
+            </div>
+            <div class="flex-grow">
+              <h4 id="feedback-headline" class="font-extrabold text-lg mb-1">判定標題</h4>
+              <p id="feedback-detail" class="text-sm leading-relaxed mb-4">分析說明</p>
+              
+              <!-- 延伸學術/哲學解析 -->
+              <div id="theory-box" class="bg-stone-50/75 p-4 rounded-lg border border-stone-200 text-xs text-stone-600 leading-relaxed">
+                <!-- 哲學理論剖析 -->
+              </div>
+            </div>
+          </div>
+
+          <button id="next-stage-btn" onclick="goToNextStage()" class="mt-6 w-full bg-[#2d4a43] hover:bg-emerald-800 text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-md">
+            <span>前進下一思辨階段</span>
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 結算評估畫面 -->
+  <div id="ending-panel" class="max-w-3xl w-full bg-white rounded-2xl shadow-2xl p-8 sm:p-12 border-2 border-[#2d4a43] hidden flex-col items-center text-center my-auto fade-in-up">
+    <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-6 border-2 border-emerald-500 text-emerald-700 animate-pulse">
+      <i data-lucide="hourglass" class="w-12 h-12"></i>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black text-[#2d4a43] mb-4 tracking-wider">時空破格：跳脫執念之錨</h1>
+    
+    <div class="text-left space-y-4 text-stone-700 text-sm sm:text-base leading-relaxed bg-stone-50 p-6 rounded-xl border border-stone-200 mb-8 max-h-[400px] overflow-y-auto">
+      <p>
+        恭喜你完成了「刻舟求劍」的時空三階段調解！你沒有僅僅停留在嘲諷他的荒謬，而是順著他的思維，用**古典力學、時間演化與符號學**完成了對他的靈魂救贖。
+      </p>
+      <div class="border-l-4 border-emerald-600 pl-4 py-1 bg-emerald-50/50">
+        <p class="font-bold text-[#2d4a43]">【理性仲裁總結】</p>
+        <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+          「刻舟求劍」是典型的<strong>時空坐標錯置偏誤</strong>。
+          失劍者試圖在動態不確定（船的運動、時間流逝）的世界中，使用一個「靜態、孤立的符號（刻痕）」去強行錨定絕對的真相。
+          他在認識論上犯了「地圖與疆域混淆」的錯誤。
+          在我們今天的世界中，這種「刻舟」行為依然普遍：用過去的成功經驗套用在瞬息萬變的時代（時移世易，而法不變）、將暫時的數據相關性當作永久的因果定律。
+        </p>
+      </div>
+      <p>
+        <strong class="text-emerald-800 font-bold">學會建立正確的「動態參考系」，並承認系統的演化性質，是理性思辨與適應世界的終極能力。</strong>
+      </p>
+    </div>
+
+    <button onclick="restartGame()" class="flex items-center justify-center gap-2 bg-[#2d4a43] hover:bg-emerald-800 text-white px-8 py-3 rounded-lg font-bold transition-all shadow-lg transform hover:-translate-y-0.5">
+      <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+      <span>重返大江，重啟思辨</span>
+    </button>
+  </div>
+
+  <script>
+    // 遊戲關卡資料：重構「刻舟求劍」的物理、哲學與符號學
+    const STAGES = [
+      {
+        id: 1,
+        title: "第一階段：座標系之錨",
+        description: "楚人在移動的船舷上刻下標記，宣稱「這是劍落下的地方」。從古典力學的坐標系統來看，他犯了什麼邏輯混淆？",
+        options: [
+          {
+            text: "【相對參考系 vs 絕對參考系】的對立混淆",
+            isCorrect: true,
+            feedback: "洞若觀火！這是經典的坐標參照系謬誤。劍相對於『江底』是靜止的（絕對座標系），但楚人刻上記號的『船隻』相對於江底是不斷位移的（相對座標系）。他試圖用相對座標系中的固定點（船上的刻痕），去尋找絕對座標系中已落定的物體。"
+          },
+          {
+            text: "【萬有引力與動能】的估計偏誤",
+            isCorrect: false,
+            feedback: "思考偏離了。雖然流體力學與重力會影響劍落水的軌跡，但即使江水完全靜止、寶劍筆直下沉，移動的船隻依舊會讓記號與寶劍的水平距離拉開。其核心缺陷是座標參照系，而非動力學估計。"
+          },
+          {
+            text: "【慣性定律 (Inertia)】的認識不足",
+            isCorrect: false,
+            feedback: "判定錯誤。慣性定律指物體維持運動狀態的趨勢。此處的主要邏輯斷裂點在於：空間中兩個物體（船與江底）發生了相對位移，而他將船舷誤認為空間的絕對原點。"
+          }
+        ],
+        theory: "【伽利略變換與參考系】：物理學中，描述物體的位置必須依賴參考系。船隻在江面上做一維勻速（或加速）運動，船上座標 X'_mark 保持不變，但在地面（江底）參考系中，其位置 X_mark = X_boat + X'_mark 會隨著時間而變化。因此， X_mark(t) 絕對不等於劍落水那一刻的 X_sword。",
+        boatX: 180,       // 剛落水時，船與劍重合
+        showSword: true,
+        showMark: true,
+        showMetrics: false
+      },
+      {
+        id: 2,
+        title: "第二階段：時間的單向性與狀態退化",
+        description: "當船隻繼續向前行駛了十里並靠岸，楚人看著船舷上的刻痕準備跳水。這在時間哲學與系統動力學上揭示了什麼偏誤？",
+        options: [
+          {
+            text: "【靜態系统偏誤 (Static bias in a dynamic system)】",
+            isCorrect: true,
+            feedback: "思維極其敏銳！這屬於『時移世易，而法不變』的思維僵化。楚人將時間軸切片（t_0 劍落水）時的臨時重合關係，錯誤地推廣到未來的時間節點（t_1 停船靠岸）。他忽略了時間的單向流動與系統狀態的不斷演化，將動態系統當作靜態快照處理。"
+          },
+          {
+            text: "【滑坡謬誤 (Slippery Slope)】",
+            isCorrect: false,
+            feedback: "判定錯誤。滑坡謬誤是不合理地推導一連串劇烈的因果連鎖反應。這裡楚人只有一個單一的主觀推論，並不符合滑坡的結構。"
+          },
+          {
+            text: "【特例假設 (Ad Hoc Hypothesis)】",
+            isCorrect: false,
+            feedback: "判定錯誤。特例假設是為了解釋某個理論被證偽時，硬扯出一個未經證實的輔助假設。楚人在此處是忽視了系統變動，而非在辯解。"
+          }
+        ],
+        theory: "【熱力學第二定律與時間之箭】：宇宙一切狀態都在隨時間單向演化。在時間 t_0，『船-劍-刻痕』在三維空間中具有空間交集（投影重合）；而在時間 t_1，空間交集已被熵增與物體位移徹底打破。試圖在 t_1 尋找 t_0 的瞬態局部重合，是違背時間演化本質的。",
+        boatX: 320,       // 船向前行駛，與寶劍拉開距離
+        showSword: true,
+        showMark: true,
+        showMetrics: true
+      },
+      {
+        id: 3,
+        title: "第三階段：地圖與疆域的本質倒置",
+        description: "楚人撫摸著刻痕說：『這刻痕是我的佩劍入水之實證，因此刻痕所在之處，即是佩劍所在。』在哲學認識論（Epistemology）與符號學中，這犯了哪種錯誤？",
+        options: [
+          {
+            text: "【符號與實體的本質等同 (The Map-Territory Relation Error)】",
+            isCorrect: true,
+            feedback: "精采絕倫的批判！這在認識論上被稱為『地圖不等於疆域』。刻痕（符號/媒介）只是記錄了過去某個歷史事件的媒介，並非事件本體，更不具備物理上的束縛力。他將『指月之指（刻痕）』誤認為『月亮本身（寶劍）』，以為控制/錨定了符號，就能主宰實體。"
+          },
+          {
+            text: "【訴諸權威的謬誤】",
+            isCorrect: false,
+            feedback: "判定錯誤。楚人此處依賴的是自己的刻痕標記，並非某個古代賢人或高位者的論斷。"
+          },
+          {
+            text: "【德克薩斯神槍手謬誤 (Texas Sharpshooter Fallacy)】",
+            isCorrect: false,
+            feedback: "判定錯誤。德克薩斯神槍手謬誤是指在大量數據中，刻意挑選出符合自己理論的局部特徵建構關聯（先射箭再畫靶）。楚人是先建立了符號卻找錯了標靶。"
+          }
+        ],
+        theory: "【讓·波德里亞與擬像理論】：刻痕作為一種『符號』，在最初（落水時）指向真實。當船隻移動，符號與真實斷開。楚人靠岸後，執著於符號並宣稱其代表真實，這就是典型的『擬像（Simulacrum）』偏誤——將符號當成了超越物理事實的超真實（Hyperreality）。",
+        boatX: 430,       // 船到彼岸
+        showSword: true,
+        showMark: true,
+        showMetrics: true
+      }
+    ];
+
+    let currentStageIndex = 0;
+    let isStageDone = false;
+
+    // 動態更新 SVG 時空觀測儀的畫面
+    function updateVisuals(stageConfig) {
+      const boat = document.getElementById('svg-boat');
+      const sword = document.getElementById('svg-sword');
+      const mark = document.getElementById('svg-mark');
+      const metrics = document.getElementById('svg-metrics');
+      const metricLine = document.getElementById('metric-line');
+      const metricText = document.getElementById('metric-text');
+
+      // 更新船的位置
+      boat.setAttribute('transform', `translate(${stageConfig.boatX}, 105)`);
+
+      // 寶劍顯示
+      if (stageConfig.showSword) {
+        sword.classList.remove('opacity-0');
+        sword.classList.add('opacity-100');
+      } else {
+        sword.classList.remove('opacity-100');
+        sword.classList.add('opacity-0');
+      }
+
+      // 刻痕顯示
+      if (stageConfig.showMark) {
+        mark.classList.remove('opacity-0');
+        mark.classList.add('opacity-100');
+      } else {
+        mark.classList.remove('opacity-100');
+        mark.classList.add('opacity-0');
+      }
+
+      // 距離度量線顯示
+      if (stageConfig.showMetrics) {
+        metrics.classList.remove('opacity-0');
+        metrics.classList.add('opacity-100');
+
+        // 計算並動態繪製對比線
+        const swordX = 180;
+        const markActualX = stageConfig.boatX; // 刻痕在船中央 X_boat
+        const distance = Math.abs(markActualX - swordX);
+
+        // 指引虛線
+        metricLine.setAttribute('x1', swordX);
+        metricLine.setAttribute('x2', markActualX);
+        
+        // 數字更新
+        metricText.textContent = `時空偏差: ${Math.round(distance / 5)} 丈`;
+        metricText.setAttribute('x', Math.min(swordX, markActualX) + (distance / 2) - 30);
+      } else {
+        metrics.classList.remove('opacity-100');
+        metrics.classList.add('opacity-0');
+      }
+    }
+
+    // 更新對話框文本
+    function updateDialogue(stageIndex) {
+      const chuSpeech = document.getElementById('chu-speech');
+      const sageSpeech = document.getElementById('sage-speech');
+
+      if (stageIndex === 0) {
+        chuSpeech.textContent = "「我的佩劍方才就是從這裡落水的！我已在船舷刻下痕跡，只要船停了，我便從刻痕處跳下去，定能尋回愛劍！」";
+        sageSpeech.textContent = "「（撫鬚）這是一場幻覺。船在江中走，你的記號早已背叛了這把沉睡的青銅寶劍。」";
+      } else if (stageIndex === 1) {
+        chuSpeech.textContent = "「船隻行駛了許久，刻痕依然安穩地在我的眼前。刻痕未動，劍如何會離我遠去？」";
+        sageSpeech.textContent = "「這就是靜止的執念。刻痕與你同行，但江水和江底卻留在了身後，你的坐標早已失真。」";
+      } else if (stageIndex === 2) {
+        chuSpeech.textContent = "「刻痕既然記錄了那一刻，它就永遠擁有指向這柄劍的神聖力量。這是我與劍唯一的連繫！」";
+        sageSpeech.textContent = "「你將歷史的墨跡，當成了主宰現實的鎖鏈。刻痕只是歷史的塵埃，無法拖動躺在江底的實體。」";
+      }
+    }
+
+    // 渲染當前關卡
+    function renderStage() {
+      const stage = STAGES[currentStageIndex];
+      isStageDone = false;
+
+      // 更新進度與文字
+      document.getElementById('progress-tag').textContent = `辯論階段：${currentStageIndex + 1} / ${STAGES.length}`;
+      document.getElementById('stage-title').textContent = stage.title;
+      document.getElementById('stage-desc').textContent = stage.description;
+      
+      // 隱藏回饋區
+      const feedback = document.getElementById('feedback-area');
+      feedback.classList.add('hidden');
+
+      // 渲染動態 SVG 視覺與人物對白
+      updateVisuals(stage);
+      updateDialogue(currentStageIndex);
+
+      // 渲染選項
+      const optionsBox = document.getElementById('options-box');
+      optionsBox.innerHTML = '';
+
+      stage.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.onclick = () => selectOption(idx);
+        btn.className = "w-full text-left p-4 rounded-xl border-2 border-stone-300 bg-white hover:border-emerald-700 hover:bg-stone-50 transition-all duration-200 flex items-start gap-3 shadow-sm option-button";
+        
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-full border border-stone-400 flex items-center justify-center text-xs font-extrabold text-stone-500 bg-stone-50 flex-shrink-0 mt-0.5">
+            ${String.fromCharCode(65 + idx)}
+          </span>
+          <span class="text-sm sm:text-base text-stone-700 font-bold leading-relaxed">${opt.text}</span>
+        `;
+        optionsBox.appendChild(btn);
+      });
+
+      lucide.createIcons();
+    }
+
+    // 處理選項點擊
+    function selectOption(index) {
+      if (isStageDone) return;
+
+      const stage = STAGES[currentStageIndex];
+      const opt = stage.options[index];
+      const optionButtons = document.querySelectorAll('.option-button');
+
+      // 更新所有選項按鈕的視覺反饋
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-emerald-700', 'hover:bg-stone-50');
+
+        if (idx === index) {
+          if (opt.isCorrect) {
+            btn.classList.add('bg-emerald-50', 'border-emerald-600', 'text-emerald-900');
+          } else {
+            btn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900');
+          }
+        } else {
+          btn.classList.add('opacity-40');
+        }
+      });
+
+      // 顯示回饋區域
+      const feedback = document.getElementById('feedback-area');
+      const iconContainer = document.getElementById('feedback-icon-container');
+      const headline = document.getElementById('feedback-headline');
+      const detail = document.getElementById('feedback-detail');
+      const theoryBox = document.getElementById('theory-box');
+
+      feedback.classList.remove('hidden');
+      detail.textContent = opt.feedback;
+      theoryBox.textContent = stage.theory;
+
+      if (opt.isCorrect) {
+        isStageDone = true;
+        feedback.className = "mt-6 p-5 rounded-xl border-2 bg-emerald-50/80 border-emerald-400 text-emerald-900 fade-in-up flex flex-col sm:flex-row items-start gap-3";
+        iconContainer.innerHTML = `<i data-lucide="check-circle" class="w-6 h-6 text-emerald-600"></i>`;
+        headline.textContent = "思辨正確：擊碎時空盲區";
+        headline.className = "font-extrabold text-lg text-emerald-900 mb-1";
+        
+        // 更改按鈕文字 (最後一關時顯示「進入最終仲裁評估」)
+        const nextBtn = document.getElementById('next-stage-btn');
+        const iconEl = nextBtn.querySelector('i, svg');
+        if (currentStageIndex === STAGES.length - 1) {
+          nextBtn.querySelector('span').textContent = "進入最終仲裁評估";
+          if (iconEl) iconEl.setAttribute('data-lucide', 'award');
+        } else {
+          nextBtn.querySelector('span').textContent = "前進下一思辨階段";
+          if (iconEl) iconEl.setAttribute('data-lucide', 'chevron-right');
+        }
+      } else {
+        feedback.className = "mt-6 p-5 rounded-xl border-2 bg-rose-50/80 border-rose-300 text-rose-950 fade-in-up flex flex-col sm:flex-row items-start gap-3";
+        iconContainer.innerHTML = `<i data-lucide="x-circle" class="w-6 h-6 text-rose-500"></i>`;
+        headline.textContent = "思維盲區：時空依然在位移";
+        headline.className = "font-extrabold text-lg text-rose-900 mb-1";
+
+        // 重試按鈕功能
+        const nextBtn = document.getElementById('next-stage-btn');
+        const iconEl = nextBtn.querySelector('i, svg');
+        nextBtn.querySelector('span').textContent = "重新審視本階段";
+        if (iconEl) iconEl.setAttribute('data-lucide', 'rotate-ccw');
+        
+        // 臨時綁定重新渲染此關卡
+        nextBtn.onclick = function() {
+          renderStage();
+          nextBtn.onclick = goToNextStage; // 恢復正常綁定
+        };
+      }
+
+      lucide.createIcons();
+    }
+
+    // 切換到下一關或結算
+    function goToNextStage() {
+      if (currentStageIndex < STAGES.length - 1) {
+        currentStageIndex++;
+        renderStage();
+      } else {
+        // 顯示最終結算畫面
+        document.getElementById('game-container').classList.add('hidden');
+        document.getElementById('ending-panel').classList.remove('hidden');
+        document.getElementById('ending-panel').classList.add('flex');
+        lucide.createIcons();
+      }
+    }
+
+    // 重新開始遊戲
+    function restartGame() {
+      currentStageIndex = 0;
+      isStageDone = false;
+      document.getElementById('ending-panel').classList.add('hidden');
+      document.getElementById('ending-panel').classList.remove('flex');
+      document.getElementById('game-container').classList.remove('hidden');
+      renderStage();
+    }
+
+    // 初始載入
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStage();
+    });
+  </script>
+</body>
+</html>
